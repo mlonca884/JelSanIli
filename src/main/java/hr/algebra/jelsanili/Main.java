@@ -1,22 +1,27 @@
 package hr.algebra.jelsanili;
 
 import java.util.List;
-import org.h2.jdbcx.JdbcDataSource;
+import com.zaxxer.hikari.HikariConfig;
+import com.zaxxer.hikari.HikariDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.io.IOException;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException, InterruptedException {
 
-        JdbcDataSource dataSource = new JdbcDataSource();
-        dataSource.setURL("jdbc:h2:./parkovi");
-        dataSource.setUser("sa");
-        dataSource.setPassword("");
+        String dbUrl = System.getenv("DB_URL");
+        String dbUser = System.getenv("DB_USER");
+        String dbPassword = System.getenv("DB_PASSWORD");
+        if (dbUrl == null || dbUrl.isBlank() || dbUser == null || dbUser.isBlank()) {
+            System.err.println("Postavi varijable okruženja DB_URL i DB_USER prije pokretanja.");
+            return;
+        }
 
         List<Park> parkovi = List.of(
                 new Park("Crni", 20, 2016),
@@ -24,9 +29,18 @@ public class Main {
                 new Park("Zeleni", 100.5, 2006)
         );
 
+        List<Park> parkoviZaUpis = new ArrayList<>(parkovi);
+        parkoviZaUpis.addAll(ParkJson.dohvatiParkove());
+
         List<Park> parkoviIzBaze = new ArrayList<>();
 
-        try (Connection con = dataSource.getConnection()) {
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl(dbUrl);
+        config.setUsername(dbUser);
+        config.setPassword(dbPassword == null ? "" : dbPassword);
+
+        try (HikariDataSource dataSource = new HikariDataSource(config);
+             Connection con = dataSource.getConnection()) {
             System.out.println("Spojeni smo na bazu: " + con.getMetaData().getURL());
 
             String sql = """
@@ -46,15 +60,14 @@ public class Main {
 
             String sqlUpis =
                     """
-        INSERT INTO park (naziv, povrsina_km2,
-                    godina_proglasenj
-                      SELECT ?, ?, ?
+        INSERT INTO park (naziv, povrsina_km2, godina_proglasenja)
+        SELECT ?, ?, ?
         WHERE NOT EXISTS (SELECT 1 FROM park
                     WHERE naziv = ?)
         """;
 
             try (PreparedStatement ps = con.prepareStatement(sqlUpis)) {
-                for (Park park : parkovi) {
+                for (Park park : parkoviZaUpis) {
                     ps.setString(1, park.getNaziv());
                     ps.setDouble(2, park.getPovrsinaKm2());
                     ps.setInt(3, park.getGodinaProglasenja());
