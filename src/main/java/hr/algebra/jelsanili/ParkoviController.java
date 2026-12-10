@@ -22,10 +22,14 @@ public class ParkoviController {
     private void initialize() {
         tcNaziv.setCellValueFactory(new PropertyValueFactory<>("naziv"));
 
-        tvParkovi.setItems(FXCollections.observableArrayList(
-                new Park("Ogledni park A", 120.5, 1980),
-                new Park("Ogledni park B", 85.0, 1995)
-        ));
+        try {
+            tvParkovi.setItems(FXCollections.observableArrayList(
+                    new Park("Ogledni park A", 120.5, 1980),
+                    new Park("Ogledni park B", 85.0, 1995)
+            ));
+        } catch (NeispravnaPovrsinaParkaException e) {
+            lblDetalji.setText(e.getMessage());
+        }
     }
 
     @FXML

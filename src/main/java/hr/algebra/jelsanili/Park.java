@@ -8,7 +8,7 @@ public class Park {
 
     public Park(String naziv, double povrsinaKm2, int godinaProglasenja) {
         this.naziv = naziv;
-        this.povrsinaKm2 = povrsinaKm2;
+        setPovrsinaKm2(povrsinaKm2);
         this.godinaProglasenja = godinaProglasenja;
     }
 
@@ -25,6 +25,10 @@ public class Park {
     }
 
     public void setPovrsinaKm2(double povrsinaKm2) {
+        if (povrsinaKm2 < 0) {
+            throw new NeispravnaPovrsinaParkaException(povrsinaKm2);
+        }
+
         this.povrsinaKm2 = povrsinaKm2;
     }
 
