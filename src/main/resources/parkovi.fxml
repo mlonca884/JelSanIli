@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.Button?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="hr.algebra.jelsanili.ParkoviController"
+            spacing="10">
+    <Label text="Nacionalni parkovi" />
+
+    <TableView fx:id="tvParkovi" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="tcNaziv" text="Naziv parka" prefWidth="250" />
+        </columns>
+    </TableView>
+
+    <Button text="Prikaži detalje" onAction="#prikaziDetalje" />
+    <Label fx:id="lblDetalji" text="Ovdje će se prikazati detalji parka." />
+</VBox>
